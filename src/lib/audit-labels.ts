@@ -48,7 +48,7 @@ export const AUDIT_LABEL: Record<string, string> = {
   "holiday.add": "ประกาศวันหยุดของรุ่น",
   "holiday.remove": "ยกเลิกวันหยุดของรุ่น",
   "leave.decide": "ตัดสินใบลา/แจ้งสาย",
-  "attendance.export": "ดาวน์โหลดเช็คอิน (CSV)",
+  "attendance.export": "ดาวน์โหลดเช็คอิน (Excel)",
   "workrule.add": "ตั้งเวลางานของรุ่น (มีผลล่วงหน้า)",
   "workrule.remove": "ลบเวลางานที่ตั้งไว้ล่วงหน้า",
 };

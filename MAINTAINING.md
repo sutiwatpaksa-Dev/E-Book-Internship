@@ -149,7 +149,7 @@ npm run dev              # เว็บ + API ที่ :3000 (รันบน B
 | ส่วน | ที่อยู่ |
 |---|---|
 | หน้าน้อง | `/checkin` (เช็คอิน/เช็คเอาต์), `/checkin/history` (ประวัติ), `/checkin/leave` (ใบลา), `/checkin/about` (เก็บอะไร ใครเห็น) |
-| หลังบ้าน | `/dev/admin?tab=attendance` (ดูทั้งรุ่น แก้เวลา วันหยุด เวลางาน CSV), `?tab=leave` (อนุมัติใบลา) |
+| หลังบ้าน | `/dev/admin?tab=attendance` (ดูทั้งรุ่น แก้เวลา วันหยุด เวลางาน ส่งออก Excel), `?tab=leave` (อนุมัติใบลา) |
 | กติกาทั้งหมด (ฟังก์ชันล้วน มีเทสต์) | `src/lib/attendance.ts` · เทสต์ `src/lib/attendance.test.ts` |
 | ตาราง | `attendance_records`, `leave_requests`, `cohort_holidays`, `cohort_work_rules`, `kpi_scores` (ยังไม่ใช้), คอลัมน์ `cohorts.work_start/work_end/late_grace_minutes/kpi` |
 | ชั้นโค้ด | routes (`attendance`, `leave`, `admin-attendance`, `admin-leave`) → services → repositories ตามเดิม |

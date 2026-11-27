@@ -78,10 +78,10 @@ export function AdminAttendance({ admin, mine }: { admin: AdminState; mine: read
             กลับไปวันนี้
           </Button>
         )}
-        {/* ส่งออกทั้งเดือนของวันที่เลือก · ข้อมูลเป็นของบริษัท เปิดใน Excel ได้ ไม่ผูกกับระบบนี้ */}
+        {/* ส่งออกทั้งเดือนของวันที่เลือก · ข้อมูลเป็นของบริษัท เปิดใน Excel / Google Sheets ได้ ไม่ผูกกับระบบนี้ */}
         {cohortId && (
           <a href={`/api/admin/attendance/export?cohortId=${cohortId}&month=${date.slice(0, 7)}`} download className="inline-flex min-h-11 items-center rounded-lg border border-fd-border px-4 text-sm font-semibold hover:bg-fd-accent">
-            ดาวน์โหลด CSV เดือน {date.slice(0, 7)}
+            ดาวน์โหลด Excel เดือน {date.slice(0, 7)}
           </a>
         )}
       </div>
