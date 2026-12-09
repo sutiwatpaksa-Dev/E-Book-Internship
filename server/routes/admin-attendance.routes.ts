@@ -68,13 +68,13 @@ adminAttendanceRoutes.delete("/rules/:id", async (c) => {
   return c.body(null, 204);
 });
 
-// ดาวน์โหลด CSV ของ 1 เดือน: ?cohortId=1&month=2026-11 (GET ล้วน เปิดเป็นลิงก์ดาวน์โหลดได้)
+// ดาวน์โหลดไฟล์ Excel (.xlsx) ของ 1 เดือน: ?cohortId=1&month=2026-11 (GET ล้วน เปิดเป็นลิงก์ดาวน์โหลดได้)
 adminAttendanceRoutes.get("/export", async (c) => {
   const cohortId = positive(c.req.query("cohortId"));
   const month = c.req.query("month") ?? "";
   if (!cohortId || !isMonth(month)) return c.json({ error: "ต้องระบุรุ่น และเดือนเป็น YYYY-MM" }, 400);
-  const csv = await attendanceAdminService.exportMonth(c.get("user").id, cohortId, month);
-  return c.body(csv, 200, { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="checkin-${cohortId}-${month}.csv"`, "Cache-Control": "no-store" });
+  const file = await attendanceAdminService.exportMonth(c.get("user").id, cohortId, month);
+  return c.body(file, 200, { "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "Content-Disposition": `attachment; filename="checkin-${cohortId}-${month}.xlsx"`, "Cache-Control": "no-store" });
 });
 
 // สรุปรายเดือนของทั้งรุ่น: ?cohortId=1&month=2026-11

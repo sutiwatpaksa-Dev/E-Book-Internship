@@ -74,9 +74,11 @@ export function AdminUsers({ admin, nav }: { admin: AdminState; nav: AdminNav })
   const rows = admin.users.filter(
     (u) => (filter === "all" || u.role === filter) && (cohortFilter === "all" || (u.role === "intern" && inCohort(u.cohortId, cohortFilter))) && u.username.includes(query.trim().toLowerCase()),
   );
-  // บัญชีพี่เลี้ยงจัดการได้เฉพาะ Super admin · บัญชีน้องพี่เลี้ยงทุกคนจัดการได้ (เหมือนเดิม)
+  // ปิด/เปิดบัญชีและเปลี่ยนบทบาทพี่เลี้ยงทำได้เฉพาะ Super admin · บัญชีน้องพี่เลี้ยงทุกคนจัดการได้ (เหมือนเดิม)
   const isSuper = !!admin.me?.superAdmin;
   const canManage = (u: User) => isSuper || u.role === "intern";
+  // รีเซ็ต PIN / ปิดคำขอรีเซ็ต: พี่เลี้ยงทุกคนช่วยกันได้ (ไม่แยกว่าเป็น Super admin หรือไม่)
+  const canReset = (_u: User) => true;
   const isMe = (u: User) => u.id === admin.me?.id;
   const cohortName = (id: number | null) => admin.cohorts.find((c) => c.id === id)?.name ?? "–";
   // คนที่ขอรีเซ็ตรหัสผ่านขึ้นก่อน (รออยู่) ที่เหลือเรียงตามชื่อเหมือนเดิม
@@ -290,25 +292,25 @@ export function AdminUsers({ admin, nav }: { admin: AdminState; nav: AdminNav })
                         ปลดล็อก
                       </Button>
                     )}
-                    {u.resetRequestedAt && !u.disabled && (canManage(u) || isMe(u)) && (
+                    {u.resetRequestedAt && !u.disabled && (canReset(u) || isMe(u)) && (
                       <Button className="relative z-10" onClick={() => setPending({ kind: "reset", user: u })}>
                         ออก PIN ใหม่
                       </Button>
                     )}
                     {/* ไม่มีอะไรให้กด = บอกเหตุผลแทนช่องว่าง (ไอคอนแทนข้อความ คอลัมน์จะได้แคบ) */}
-                    {!isMe(u) && !canManage(u) && (
-                      <span className="inline-flex size-11 items-center justify-center text-fd-muted-foreground" title="บัญชีพี่เลี้ยงจัดการได้เฉพาะ Super admin">
+                    {!isMe(u) && !canManage(u) && !canReset(u) && (
+                      <span className="inline-flex size-11 items-center justify-center text-fd-muted-foreground" title="ปิด/เปิดบัญชีและเปลี่ยนบทบาทพี่เลี้ยงทำได้เฉพาะ Super admin">
                         <Lock className="size-4" aria-hidden />
-                        <span className="sr-only">บัญชีพี่เลี้ยงจัดการได้เฉพาะ Super admin</span>
+                        <span className="sr-only">ปิด/เปิดบัญชีและเปลี่ยนบทบาทพี่เลี้ยงทำได้เฉพาะ Super admin</span>
                       </span>
                     )}
                     <RowMenu
                       label={`จัดการ ${u.username}`}
                       items={[
                         ...(u.role === "intern" && !u.disabled ? [{ label: "ส่งข้อความ", onSelect: () => nav.compose({ kind: "user", user: u }) }] : []),
-                        ...((canManage(u) || isMe(u)) && !u.resetRequestedAt ? [{ label: "ออก PIN ใหม่", onSelect: () => setPending({ kind: "reset", user: u }) }] : []),
+                        ...((canReset(u) || isMe(u)) && !u.resetRequestedAt ? [{ label: "ออก PIN ใหม่", onSelect: () => setPending({ kind: "reset", user: u }) }] : []),
                         // น้องกดขอรีเซ็ตผิด: ล้างแค่สถานะ ไม่แตะรหัส ไม่ต้องถามซ้ำเพราะน้องขอใหม่ได้ทุกเมื่อ
-                        ...((canManage(u) || isMe(u)) && u.resetRequestedAt ? [{ label: "ปิดคำขอรีเซ็ต (กดผิด)", onSelect: () => admin.updateUser(u, { dismissReset: true }) }] : []),
+                        ...((canReset(u) || isMe(u)) && u.resetRequestedAt ? [{ label: "ปิดคำขอรีเซ็ต (กดผิด)", onSelect: () => admin.updateUser(u, { dismissReset: true }) }] : []),
                         ...(!isMe(u) && canManage(u)
                           ? [u.disabled ? { label: "เปิดบัญชี", onSelect: () => admin.updateUser(u, { disabled: false }) } : { label: "ปิดบัญชี", danger: true, onSelect: () => setPending({ kind: "disable", user: u }) }]
                           : []),

@@ -1,4 +1,4 @@
-import { toCsv } from "../../src/lib/csv";
+import { toXlsx } from "../../src/lib/xlsx";
 import { atThai, dayState, describeDay, eachDate, monthRange, effectiveCheckOut, isLate, isWeekend, minutesWorked, rulesOn, type AttendanceRules, summarizeDays, type DayRow, type DayView, type HolidayRow, type MonthView, type RulesView } from "../../src/lib/attendance";
 import { todayTH } from "../../src/lib/cohort";
 import { attendanceRepository } from "../repositories/attendance.repository";
@@ -129,7 +129,7 @@ export const attendanceAdminService = {
     await auditService.log(actorId, "workrule.remove", cohort.name, `มีผล ${r.effectiveFrom}`);
   },
 
-  // ส่งออกเช็คอินทั้งรุ่นของ 1 เดือนเป็น CSV (ข้อมูลไม่ผูกกับระบบ เปิดใน Excel ได้) · เฉพาะวันที่ผ่านมาแล้วและอยู่ในช่วงรุ่น
+  // ส่งออกเช็คอินทั้งรุ่นของ 1 เดือนเป็นไฟล์ .xlsx (ข้อมูลไม่ผูกกับระบบ เปิดใน Excel / Google Sheets ได้) · เฉพาะวันที่ผ่านมาแล้วและอยู่ในช่วงรุ่น
   async exportMonth(actorId: number, cohortId: number, month: string) {
     const cohort = await cohortOrThrow(cohortId);
     const now = new Date();
@@ -180,7 +180,7 @@ export const attendanceAdminService = {
       }
     }
     await auditService.log(actorId, "attendance.export", cohort.name, `${month} · ${rows.length - 1} แถว`);
-    return toCsv(rows);
+    return toXlsx(`เช็คอิน ${month}`, rows);
   },
 
   // สรุปรายเดือนของน้องทั้งรุ่น (ส่วนอัตโนมัติ: เข้างาน % ตรงเวลา % ชั่วโมง) · พี่เลี้ยงใช้ดู ยังไม่ใช่คะแนน KPI

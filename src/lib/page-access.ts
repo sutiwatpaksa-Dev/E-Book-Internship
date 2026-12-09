@@ -22,4 +22,9 @@ export function gate(pathname: string, role: Role | null): GateResult {
   return rule.roles.includes(role) ? "allow" : "forbidden";
 }
 
+// role ที่เปิดหน้านี้ได้ (null = หน้าทั่วไป ไม่ล็อก) ให้หน้า "ไม่มีสิทธิ์" เลือกข้อความจากกฎชุดเดียวกัน ไม่เขียนซ้ำ
+export function allowedRoles(pathname: string): Role[] | null {
+  return RULES.find((r) => r.test.test(pathname))?.roles ?? null;
+}
+
 export const isLocked = (pathname: string) => gate(pathname, null) !== "allow";

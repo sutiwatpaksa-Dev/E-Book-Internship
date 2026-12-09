@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",
+    "exceljs": "^4.4.0",
     "fumadocs-core": "^16.17.7",
     "fumadocs-mdx": "^15.4.9",
     "fumadocs-ui": "npm:@fumadocs/base-ui@^16.17.7",

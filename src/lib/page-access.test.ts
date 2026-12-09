@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { gate, isLocked } from "./page-access";
+import { allowedRoles, gate, isLocked } from "./page-access";
 
 describe("gate", () => {
   test("หน้าทั่วไปเปิดได้ทุกคน", () => {
@@ -27,6 +27,13 @@ describe("gate", () => {
     expect(gate("/dev/admin", null)).toBe("login");
     expect(gate("/dev/admin", "intern")).toBe("forbidden");
     expect(gate("/dev/admin", "dev")).toBe("allow");
+  });
+  test("allowedRoles บอก role ที่เปิดได้ ใช้เลือกข้อความหน้าไม่มีสิทธิ์", () => {
+    expect(allowedRoles("/checkin/about")).toEqual(["intern"]);
+    expect(allowedRoles("/work")).toEqual(["intern"]);
+    expect(allowedRoles("/dev/admin")).toEqual(["dev"]);
+    expect(allowedRoles("/starter")).toEqual(["intern", "dev"]);
+    expect(allowedRoles("/01-git")).toBeNull();
   });
   test("isLocked ใช้แสดง 🔒", () => {
     expect(isLocked("/starter")).toBe(true);
