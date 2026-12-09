@@ -112,8 +112,10 @@ export const authService = {
     if (!u || u.disabled || recent) return;
     await userRepository.update(u.id, { resetRequestedAt: now });
     await auditService.log(u.id, "user.reset_request", u.username);
-    // ผู้รับ: บัญชีพี่เลี้ยง → Super admin (คนเดียวที่ออก PIN ให้พี่เลี้ยงได้) · น้อง → พี่เลี้ยงประจำรุ่น ถ้าไม่มีก็พี่เลี้ยงทุกคน
-    const to = u.role === "dev" ? (await userRepository.activeSuperAdminIds()).filter((id) => id !== u.id) : await notificationService.mentorIdsFor(u.cohortId, u.id);
+    // ผู้รับ: บัญชีพี่เลี้ยง → พี่เลี้ยงคนอื่นทุกคน (ช่วยกันรีเซ็ต)
+    // น้อง → พี่เลี้ยงประจำรุ่น ถ้าไม่มีก็พี่เลี้ยงทุกคน
+    const mentors = u.role === "dev" ? await userRepository.activeIdsByRole(["dev"]) : null;
+    const to = mentors ? mentors.filter((id) => id !== u.id) : await notificationService.mentorIdsFor(u.cohortId, u.id);
     await notificationService.toUsers(to, { kind: "reset_request", title: `${u.nickname || u.username} ขอรีเซ็ตรหัสผ่าน`, link: "/dev/admin?tab=users" });
   },
 };
